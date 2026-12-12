@@ -1,0 +1,25 @@
+CREATE TABLE stations (
+    id VARCHAR(64) NOT NULL PRIMARY KEY,
+    name NVARCHAR(200) NOT NULL,
+    address NVARCHAR(300) NULL,
+    city NVARCHAR(100) NOT NULL,
+    operator_name NVARCHAR(100) NULL,
+    location GEOGRAPHY NOT NULL,
+    lat FLOAT NOT NULL,
+    lng FLOAT NOT NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
+CREATE TABLE chargers (
+    id VARCHAR(64) NOT NULL PRIMARY KEY,
+    station_id VARCHAR(64) NOT NULL REFERENCES stations(id),
+    connector_type VARCHAR(32) NOT NULL,
+    power_kw DECIMAL(6,2) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    confidence DECIMAL(4,3) NOT NULL DEFAULT 0.0,
+    last_event_seq BIGINT NOT NULL DEFAULT 0,
+    last_reported_at DATETIMEOFFSET NULL,
+    estimated_wait_minutes INT NULL,
+    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
+);

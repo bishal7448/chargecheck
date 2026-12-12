@@ -1,0 +1,28 @@
+CREATE TABLE charger_events (
+    event_id VARCHAR(64) NOT NULL PRIMARY KEY,
+    charger_id VARCHAR(64) NOT NULL REFERENCES chargers(id),
+    seq_num BIGINT NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    occurred_at DATETIMEOFFSET NOT NULL,
+    received_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    payload NVARCHAR(MAX) NULL
+);
+
+CREATE TABLE user_reports (
+    id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    idempotency_key VARCHAR(64) NOT NULL UNIQUE,
+    charger_id VARCHAR(64) NOT NULL REFERENCES chargers(id),
+    reported_status VARCHAR(32) NOT NULL,
+    comment NVARCHAR(500) NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
+CREATE TABLE outbox_events (
+    id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    aggregate_type VARCHAR(64) NOT NULL,
+    aggregate_id VARCHAR(64) NOT NULL,
+    event_type VARCHAR(64) NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    published_at DATETIMEOFFSET NULL
+);
