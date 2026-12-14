@@ -5,28 +5,42 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.mssqlserver.MSSQLServerContainer;
 import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
-	@Bean
+	// Share one container set across all test ApplicationContexts to avoid exhausting CI runner memory.
+	private static final KafkaContainer KAFKA =
+			new KafkaContainer(DockerImageName.parse("apache/kafka-native:latest"));
+
+	private static final GenericContainer<?> REDIS =
+			new GenericContainer<>(DockerImageName.parse("redis:7-alpine")).withExposedPorts(6379);
+
+	private static final MSSQLServerContainer SQL_SERVER =
+			new MSSQLServerContainer(DockerImageName.parse("mcr.microsoft.com/mssql/server:2022-latest"));
+
+	static {
+		Startables.deepStart(KAFKA, REDIS, SQL_SERVER).join();
+	}
+
+	@Bean(destroyMethod = "")
 	@ServiceConnection
 	KafkaContainer kafkaContainer() {
-		return new KafkaContainer(DockerImageName.parse("apache/kafka-native:latest"));
+		return KAFKA;
 	}
 
-	@Bean
+	@Bean(destroyMethod = "")
 	@ServiceConnection(name = "redis")
 	GenericContainer<?> redisContainer() {
-		return new GenericContainer<>(DockerImageName.parse("redis:latest")).withExposedPorts(6379);
+		return REDIS;
 	}
 
-	@Bean
+	@Bean(destroyMethod = "")
 	@ServiceConnection
 	MSSQLServerContainer sqlServerContainer() {
-		return new MSSQLServerContainer(DockerImageName.parse("mcr.microsoft.com/mssql/server:latest"));
+		return SQL_SERVER;
 	}
-
 }
