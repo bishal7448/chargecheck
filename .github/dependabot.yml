@@ -14,3 +14,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # AGENTS.md pins the stack to SQL Server 2022
+      - dependency-name: "mcr.microsoft.com/mssql/server"
+        versions: [">=2025"]
