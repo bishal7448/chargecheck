@@ -23,7 +23,9 @@ jobs:
 
       - name: Build and verify
         working-directory: api
-        run: ./mvnw -B verify
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
 
       - name: Upload test reports on failure
         if: failure()
